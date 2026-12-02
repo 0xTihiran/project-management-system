@@ -2,13 +2,21 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import App from "./App";
+import { AppProviders } from "@/app/AppProviders";
+import { THEME_CONFIG } from "@/config/theme.config";
+
 import "./index.css";
 
-const savedTheme = localStorage.getItem("pms-theme");
+const savedTheme = localStorage.getItem(THEME_CONFIG.storageKey);
+
+const initialTheme =
+  savedTheme === "light" || savedTheme === "dark" || savedTheme === "system"
+    ? savedTheme
+    : THEME_CONFIG.defaultTheme;
 
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 
-const isDark = savedTheme === "dark" || (savedTheme !== "light" && prefersDark);
+const isDark = initialTheme === "dark" || (initialTheme === "system" && prefersDark);
 
 document.documentElement.classList.toggle("dark", isDark);
 
@@ -20,6 +28,8 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <AppProviders>
+      <App />
+    </AppProviders>
   </StrictMode>,
 );
