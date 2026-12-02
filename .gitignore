@@ -22,3 +22,20 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Supabase temporary files
+supabase/.temp/
+supabase/.branches/
+
+# Test reports
+coverage/
+playwright-report/
+test-results/
+
+# Local editor files
+*.local

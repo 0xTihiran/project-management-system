@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+package-lock.json
+.env
+.env.local
+playwright-report
+test-results
+supabase/.temp
