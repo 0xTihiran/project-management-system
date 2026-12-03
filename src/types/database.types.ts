@@ -519,7 +519,7 @@ isOneToOne: true
 { Args: { "p_actual_completion_date": string,"p_closure": Json,"p_expected_snapshot_token": string,"p_project_id": string,"p_reason"?: string }; Returns: Json
                            },
 "create_activities":
-{ Args: { "p_activities": Json,"p_parent_id": string,"p_project_id": string,"p_reason"?: string }; Returns: (string)[]
+{ Args: { "p_activities": Json,"p_parent_id": string | null,"p_project_id": string,"p_reason"?: string }; Returns: (string)[]
                            },
 "create_custom_field_definition":
 { Args: { "p_definition": Json,"p_expected_snapshot_token": string,"p_initial_values": Json,"p_project_id": string,"p_reason"?: string }; Returns: Json
@@ -606,6 +606,9 @@ isOneToOne: true
 "get_project_completion_eligibility":
 { Args: { "p_project_id": string }; Returns: Json
                            },
+"get_project_creation_users":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_search"?: string }; Returns: Json
+                           },
 "get_project_dashboard":
 { Args: { "p_project_id": string }; Returns: Json
                            },
@@ -646,7 +649,7 @@ isOneToOne: true
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_priority"?: Database["public"]['Enums']["priority_level"],"p_schedule_health"?: Database["public"]['Enums']["schedule_health"],"p_search"?: string,"p_sort_by"?: string,"p_sort_direction"?: string,"p_status"?: Database["public"]['Enums']["project_status"] }; Returns: Json
                            },
 "move_activity":
-{ Args: { "p_activity_id": string,"p_expected_destination_order": (string)[],"p_expected_source_order": (string)[],"p_expected_updated_at": string,"p_new_parent_id": string,"p_new_position": number,"p_project_id": string,"p_reason"?: string }; Returns: {
+{ Args: { "p_activity_id": string,"p_expected_destination_order": (string)[],"p_expected_source_order": (string)[],"p_expected_updated_at": string,"p_new_parent_id": string | null,"p_new_position": number,"p_project_id": string,"p_reason"?: string }; Returns: {
               "actual_completion_date": string | null,
 "created_at": string,
 "created_by": string,

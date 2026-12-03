@@ -5,8 +5,12 @@ import { RequireAuth } from "./RequireAuth";
 import { PublicOnlyRoute } from "./PublicOnlyRoute";
 import { AuthLoadingScreen } from "@/features/auth/components/AuthLoadingScreen";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { RequirePermission } from "./RequirePermission";
+const ProjectDetailsPage = lazy(() => import("@/pages/ProjectDetailsPage"));
+const CreateProjectPage = lazy(() => import("@/pages/CreateProjectPage"));
 const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
+const ProjectsPage = lazy(() => import("@/pages/ProjectsPage"));
 const ApplicationLayout = lazy(() => import("@/app/layouts/ApplicationLayout"));
 export function AppRouter() {
   return <BrowserRouter><Suspense fallback={<AuthLoadingScreen message="Loading your workspace..." />}><Routes>
@@ -14,6 +18,9 @@ export function AppRouter() {
     <Route element={<RequireAuth />}><Route element={<ApplicationLayout />}>
       <Route path={ROUTES.root} element={<Navigate to={ROUTES.dashboard} replace />} />
       <Route path={ROUTES.dashboard} element={<DashboardPage />} />
+      <Route path={ROUTES.projects} element={<ProjectsPage />} />
+      <Route element={<RequirePermission permission="can_create_projects" />}><Route path={ROUTES.createProject} element={<CreateProjectPage />} /></Route>
+      <Route path={ROUTES.projectDetails} element={<ProjectDetailsPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Route></Route>
   </Routes></Suspense></BrowserRouter>;

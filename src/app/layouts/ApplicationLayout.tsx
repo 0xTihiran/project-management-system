@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { Layers3, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Menu, X, LogOut, LoaderCircle } from "lucide-react";
+import { Layers3, LayoutDashboard, FolderKanban, PanelLeftClose, PanelLeftOpen, Menu, X, LogOut, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { supabase } from "@/lib/supabase/client";
@@ -8,7 +8,7 @@ import { getErrorMessage } from "@/lib/supabase/errors";
 import type { ThemeMode } from "@/config/theme.config";
 import { ROUTES } from "@/config/routes";
 
-const navigation = [{ label: "Dashboard", path: ROUTES.dashboard, icon: LayoutDashboard }];
+const navigation = [{ label: "Dashboard", path: ROUTES.dashboard, icon: LayoutDashboard }, { label: "Projects", path: ROUTES.projects, icon: FolderKanban }];
 
 export default function ApplicationLayout() {
   const { profile, preferences, isProjectManager, signOut, refreshUserContext } = useAuth();
