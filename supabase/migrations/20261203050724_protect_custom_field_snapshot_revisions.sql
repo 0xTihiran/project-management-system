@@ -1,4 +1,4 @@
-
+BEGIN;
 -- ============================================================
 -- Persistent custom field mutation revision protection
 -- ============================================================
@@ -6,7 +6,8 @@
 -- Prevent concurrent value writes during installation
 -- and initialization of revision records.
 
-
+lock table public.custom_field_values
+    in share row exclusive mode;
 
 
 -- ============================================================
@@ -719,4 +720,4 @@ begin
 
 end;
 $verify$;
-
+COMMIT;
