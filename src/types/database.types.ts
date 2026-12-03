@@ -680,7 +680,7 @@ isOneToOne: true
         isSetofReturn: false
       } },
 "prepare_attachment_upload":
-{ Args: { "p_activity_id": string,"p_description"?: string,"p_file_name": string,"p_file_size_bytes": number,"p_mime_type": string,"p_project_id": string }; Returns: Json
+{ Args: { "p_activity_id": string | null,"p_description"?: string,"p_file_name": string,"p_file_size_bytes": number,"p_mime_type": string,"p_project_id": string }; Returns: Json
                            },
 "prepare_custom_field_creation":
 { Args: { "p_field_scope": Database["public"]['Enums']["custom_field_scope"],"p_project_id": string }; Returns: Json
@@ -692,7 +692,7 @@ isOneToOne: true
 { Args: { "p_activity_id"?: string,"p_project_id": string }; Returns: Json
                            },
 "remove_custom_field_value":
-{ Args: { "p_activity_id": string,"p_definition_id": string,"p_expected_snapshot_token": string,"p_project_id": string,"p_reason": string }; Returns: Json
+{ Args: { "p_activity_id": string | null,"p_definition_id": string,"p_expected_snapshot_token": string,"p_project_id": string,"p_reason": string }; Returns: Json
                            },
 "remove_project_member":
 { Args: { "p_expected_snapshot_token": string,"p_member_user_id": string,"p_project_id": string,"p_reason": string }; Returns: Json
@@ -780,10 +780,10 @@ isOneToOne: true
 { Args: { "p_changes": Json,"p_expected_updated_at": string,"p_project_id": string,"p_reason": string }; Returns: Json
                            },
 "update_project_reminder_settings":
-{ Args: { "p_expected_updated_at": string,"p_is_enabled": boolean,"p_notify_due_soon": boolean,"p_notify_due_today": boolean,"p_notify_overdue": boolean,"p_project_id": string,"p_reason"?: string,"p_reminder_days": number }; Returns: Json
+{ Args: { "p_expected_updated_at": string | null,"p_is_enabled": boolean,"p_notify_due_soon": boolean,"p_notify_due_today": boolean,"p_notify_overdue": boolean,"p_project_id": string,"p_reason"?: string,"p_reminder_days": number }; Returns: Json
                            },
 "upsert_custom_field_value":
-{ Args: { "p_activity_id": string,"p_definition_id": string,"p_expected_snapshot_token": string,"p_project_id": string,"p_reason"?: string,"p_value": Json }; Returns: Json
+{ Args: { "p_activity_id": string | null,"p_definition_id": string,"p_expected_snapshot_token": string,"p_project_id": string,"p_reason"?: string,"p_value": Json }; Returns: Json
                            },
 "verify_project_report":
 { Args: { "p_report_id": string }; Returns: Json

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Layers3, LayoutDashboard, FolderKanban, PanelLeftClose, PanelLeftOpen, Menu, X, LogOut, LoaderCircle } from "lucide-react";
@@ -7,6 +8,7 @@ import { supabase } from "@/lib/supabase/client";
 import { getErrorMessage } from "@/lib/supabase/errors";
 import type { ThemeMode } from "@/config/theme.config";
 import { ROUTES } from "@/config/routes";
+import DeadlineNotifications from "@/features/notifications/DeadlineNotifications";
 
 const navigation = [{ label: "Dashboard", path: ROUTES.dashboard, icon: LayoutDashboard }, { label: "Projects", path: ROUTES.projects, icon: FolderKanban }];
 
@@ -73,7 +75,11 @@ export default function ApplicationLayout() {
         <div className="flex min-w-0 items-center gap-3"><button type="button" aria-label="Open navigation" onClick={() => setMobileOpen(true)} className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800 md:hidden"><Menu size={22} /></button><span className="truncate font-semibold">{title}</span></div>
         <div className="flex items-center gap-3"><select aria-label="Color theme" value={preferences?.theme ?? "system"} disabled={saving || signingOut} onChange={(event) => { const mode = event.target.value; if (mode === "light" || mode === "dark" || mode === "system") void changeTheme(mode); }} className="rounded-lg border border-input bg-card px-2 py-2 text-sm text-foreground disabled:opacity-50"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select><div className="hidden text-right sm:block"><p className="text-sm font-semibold">{profile?.full_name}</p><p className="text-xs text-slate-500 dark:text-slate-400">{isProjectManager ? "Project Manager" : "Technical Evaluation Team"}</p></div><button type="button" onClick={handleSignOut} disabled={signingOut} aria-label="Sign out" className="flex items-center gap-2 rounded-lg border border-slate-200 p-2.5 text-sm hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800">{signingOut ? <LoaderCircle size={18} className="animate-spin" /> : <LogOut size={18} />}<span className="hidden sm:inline">Sign out</span></button></div>
       </header>
-      <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8"><Outlet /></main>
+                  <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">
+        <Outlet />
+      </main>
+
+      <DeadlineNotifications key={profile?.id} />
     </div>
   </div>;
 }
