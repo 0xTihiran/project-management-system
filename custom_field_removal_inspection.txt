@@ -1,0 +1,617 @@
+CREATE OR REPLACE FUNCTION private.audit_supporting_record()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+    v_before jsonb;
+    v_after jsonb;
+    v_record jsonb;
+
+    v_project_id uuid;
+    v_entity_id uuid;
+    v_activity_id uuid;
+
+    v_entity_type public.audit_entity_type;
+    v_action public.audit_action_type;
+
+    v_entity_name text;
+    v_path text;
+    v_reason text;
+begin
+    if tg_op <> 'INSERT' then
+        v_before := to_jsonb(old);
+    end if;
+
+    if tg_op <> 'DELETE' then
+        v_after := to_jsonb(new);
+    end if;
+
+    if tg_op = 'UPDATE'
+       and cardinality(
+           private.get_changed_fields(
+               v_before,
+               v_after
+           )
+       ) = 0
+    then
+        return new;
+    end if;
+
+    v_record := coalesce(v_after, v_before);
+
+    v_project_id :=
+        (v_record ->> 'project_id')::uuid;
+
+    v_entity_id := coalesce(
+        (v_record ->> 'id')::uuid,
+        v_project_id
+    );
+
+    v_activity_id :=
+        (v_record ->> 'activity_id')::uuid;
+
+    if v_activity_id is not null then
+        v_path :=
+            private.get_activity_hierarchy_path(
+                v_activity_id
+            );
+    end if;
+
+    v_reason := v_record ->> 'deletion_reason';
+
+    case tg_table_name
+
+        when 'project_members' then
+
+            v_entity_type := 'team_member';
+
+            select p.full_name
+            into v_entity_name
+            from public.profiles p
+            where p.id =
+                (v_record ->> 'user_id')::uuid;
+
+            if tg_op = 'INSERT'
+               or (
+                   v_before ->> 'is_active' = 'false'
+                   and v_after ->> 'is_active' = 'true'
+               )
+            then
+                v_action := 'team_member_assigned';
+
+            elsif v_after ->> 'is_active' = 'false'
+            then
+                v_action := 'team_member_removed';
+
+            else
+                v_action := 'record_updated';
+            end if;
+
+        when 'project_reminder_settings' then
+
+            v_entity_type := 'reminder';
+            v_entity_name := 'Project reminder settings';
+            v_action := 'reminder_updated';
+
+        when 'attachments' then
+
+            v_entity_type := 'attachment';
+
+            v_entity_name :=
+                v_record ->> 'original_file_name';
+
+            if tg_op = 'INSERT' then
+                v_action := 'attachment_added';
+
+            elsif v_after ->> 'is_deleted' = 'true'
+            then
+                v_action := 'attachment_removed';
+
+            else
+                v_action := 'record_updated';
+            end if;
+
+        when 'custom_field_definitions' then
+
+            v_entity_type := 'custom_field';
+
+            v_entity_name :=
+                v_record ->> 'field_label';
+
+            v_action := 'custom_field_updated';
+
+        when 'custom_field_values' then
+
+            v_entity_type := 'custom_field';
+
+            select d.field_label
+            into v_entity_name
+            from public.custom_field_definitions d
+            where d.id =
+                (v_record ->> 'field_definition_id')::uuid;
+
+            v_action := 'custom_field_updated';
+
+        when 'project_closure_details' then
+
+            v_entity_type := 'closure';
+            v_entity_name := 'Project closure details';
+            v_action := 'closure_details_updated';
+
+        when 'activity_dependencies' then
+
+            v_entity_type := 'dependency';
+
+            select
+                p.name || ' -> ' || s.name
+            into v_entity_name
+            from public.activities p
+            cross join public.activities s
+            where p.id =
+                (v_record ->> 'predecessor_id')::uuid
+              and s.id =
+                (v_record ->> 'successor_id')::uuid;
+
+            if tg_op = 'INSERT' then
+                v_action := 'dependency_created';
+
+            elsif v_after ->> 'is_active' = 'false'
+            then
+                v_action := 'dependency_removed';
+
+            else
+                v_action := 'dependency_updated';
+            end if;
+
+        else
+
+            raise exception
+                'Unsupported audit table: %',
+                tg_table_name;
+
+    end case;
+
+    perform private.write_audit_log(
+        v_project_id,
+        v_entity_type,
+        v_entity_id,
+        coalesce(v_entity_name, tg_table_name),
+        v_action,
+        v_before,
+        v_after,
+        v_path,
+        case
+            when tg_table_name = 'custom_field_values'
+             and v_record ->> 'is_locked' = 'true'
+            then jsonb_build_object(
+                'planned_date',
+                v_record -> 'field_value'
+            )
+            else null
+        end,
+        v_reason
+    );
+
+    if tg_op = 'DELETE' then
+        return old;
+    end if;
+
+    return new;
+end;
+$function$
+
+CREATE OR REPLACE FUNCTION private.build_custom_field_value_response(p_project_id uuid, p_activity_id uuid, p_definition_id uuid, p_can_manage boolean)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO ''
+AS $function$
+declare
+
+    v_definition public.custom_field_definitions%rowtype;
+
+    v_value public.custom_field_values%rowtype;
+
+    v_has_value boolean;
+    v_is_locked boolean;
+    v_is_populated boolean;
+
+    v_attachment jsonb;
+    v_snapshot_token text;
+
+begin
+
+    perform private.validate_custom_field_target(
+        p_project_id,
+        p_activity_id,
+        p_definition_id
+    );
+
+    v_definition :=
+        private.require_custom_field_definition(
+            p_project_id,
+            p_definition_id,
+            true
+        );
+
+
+    select v.*
+    into v_value
+
+    from public.custom_field_values v
+
+    where v.project_id = p_project_id
+
+      and v.field_definition_id =
+          p_definition_id
+
+      and v.activity_id
+          is not distinct from p_activity_id;
+
+
+    v_has_value := found;
+
+    v_is_locked := coalesce(
+        v_value.is_locked,
+        false
+    );
+
+    v_is_populated :=
+        private.is_custom_field_value_present(
+            v_value.field_value
+        );
+
+
+    -- Resolve file attachment information.
+
+    if v_definition.field_type = 'file'
+       and v_has_value then
+
+        select jsonb_build_object(
+
+            'id', a.id,
+
+            'original_file_name',
+                a.original_file_name,
+
+            'mime_type', a.mime_type,
+
+            'file_size_bytes',
+                a.file_size_bytes,
+
+            'uploaded_at', a.uploaded_at,
+
+            'is_available',
+                not a.is_deleted
+
+        )
+
+        into v_attachment
+
+        from public.attachments a
+
+        where a.project_id = p_project_id
+
+          and a.activity_id
+              is not distinct from p_activity_id
+
+          and a.id =
+              (v_value.field_value #>> '{}')::uuid;
+
+
+        v_is_populated :=
+            v_is_populated
+
+            and coalesce(
+
+                (v_attachment ->> 'is_available')
+                    ::boolean,
+
+                false
+
+            );
+
+    end if;
+
+
+    -- Editing tokens are returned only to PMs.
+
+    if p_can_manage then
+
+        v_snapshot_token :=
+            private.get_custom_field_value_snapshot(
+                p_project_id,
+                p_activity_id,
+                p_definition_id
+            );
+
+    end if;
+
+
+    return jsonb_build_object(
+
+        'definition_id', v_definition.id,
+
+        'project_id', p_project_id,
+
+        'activity_id', p_activity_id,
+
+        'field_key', v_definition.field_key,
+
+        'field_label', v_definition.field_label,
+
+        'description', v_definition.description,
+
+        'field_type', v_definition.field_type,
+
+        'field_scope', v_definition.field_scope,
+
+        'is_required', v_definition.is_required,
+
+        'options', v_definition.options,
+
+        'sort_order', v_definition.sort_order,
+
+        'is_active', v_definition.is_active,
+
+        'value_id', v_value.id,
+
+        'field_value', v_value.field_value,
+
+        'has_value', v_has_value,
+
+        'is_populated', v_is_populated,
+
+        'is_missing_required',
+
+            v_definition.is_required
+            and not v_is_populated,
+
+        'is_locked', v_is_locked,
+
+        'locked_at', v_value.locked_at,
+
+        'locked_by', v_value.locked_by,
+
+        'value_created_at', v_value.created_at,
+
+        'value_updated_at', v_value.updated_at,
+
+        'attachment', v_attachment,
+
+        'can_edit',
+
+            coalesce(p_can_manage, false)
+            and not v_is_locked,
+
+        'can_clear',
+
+            coalesce(p_can_manage, false)
+            and v_has_value
+            and not v_is_locked
+            and not v_definition.is_required,
+
+        'snapshot_token', v_snapshot_token
+
+    );
+
+end;
+$function$
+
+CREATE OR REPLACE FUNCTION private.get_custom_field_value_snapshot(p_project_id uuid, p_activity_id uuid, p_definition_id uuid)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO ''
+AS $function$
+declare
+
+    v_definition public.custom_field_definitions%rowtype;
+
+    v_value jsonb;
+    v_attachment jsonb;
+    v_snapshot jsonb;
+
+begin
+
+    perform private.validate_custom_field_target(
+        p_project_id,
+        p_activity_id,
+        p_definition_id
+    );
+
+    v_definition :=
+        private.require_custom_field_definition(
+            p_project_id,
+            p_definition_id,
+            true
+        );
+
+
+    select to_jsonb(v)
+
+    into v_value
+
+    from public.custom_field_values v
+
+    where v.project_id = p_project_id
+
+      and v.field_definition_id =
+          p_definition_id
+
+      and v.activity_id
+          is not distinct from p_activity_id;
+
+
+    if v_definition.field_type = 'file'
+       and v_value is not null then
+
+        select to_jsonb(a)
+
+        into v_attachment
+
+        from public.attachments a
+
+        where a.project_id = p_project_id
+
+          and a.activity_id
+              is not distinct from p_activity_id
+
+          and a.id = (v_value ->> 'field_value')::uuid;
+
+    end if;
+
+
+    v_snapshot := jsonb_build_object(
+
+        'project_id', p_project_id,
+
+        'activity_id', p_activity_id,
+
+        'definition',
+            to_jsonb(v_definition),
+
+        'value', v_value,
+
+        'attachment', v_attachment
+
+    );
+
+
+    return encode(
+
+        sha256(
+
+            convert_to(
+                v_snapshot::text,
+                'UTF8'
+            )
+
+        ),
+
+        'hex'
+
+    );
+
+end;
+$function$
+
+CREATE OR REPLACE FUNCTION private.protect_custom_field_value()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+    v_field_type public.custom_field_type;
+    v_field_scope public.custom_field_scope;
+    v_is_active boolean;
+    v_date_text text;
+    v_date date;
+begin
+    if tg_op = 'DELETE' then
+        if old.is_locked then
+            raise exception
+                'Locked planned-date values cannot be deleted'
+                using errcode = '42501';
+        end if;
+
+        return old;
+    end if;
+
+    if tg_op = 'UPDATE' then
+
+        if new.id is distinct from old.id
+           or new.project_id
+              is distinct from old.project_id
+           or new.activity_id
+              is distinct from old.activity_id
+           or new.field_definition_id
+              is distinct from old.field_definition_id
+        then
+            raise exception
+                'Custom field value identity cannot change'
+                using errcode = '23514';
+        end if;
+
+        if old.is_locked then
+            raise exception
+                'Saved custom planned date is permanently locked'
+                using errcode = '42501';
+        end if;
+
+    end if;
+
+    select
+        d.field_type,
+        d.field_scope,
+        d.is_active
+    into
+        v_field_type,
+        v_field_scope,
+        v_is_active
+    from public.custom_field_definitions d
+    where d.id = new.field_definition_id
+      and d.project_id = new.project_id
+    for update;
+
+    if not found or not v_is_active then
+        raise exception
+            'Active custom field definition required'
+            using errcode = '23514';
+    end if;
+
+    if v_field_scope = 'project'
+       and new.activity_id is not null
+    then
+        raise exception
+            'Field is restricted to project records'
+            using errcode = '23514';
+    end if;
+
+    if v_field_scope = 'activity'
+       and new.activity_id is null
+    then
+        raise exception
+            'Field is restricted to activity records'
+            using errcode = '23514';
+    end if;
+
+    if v_field_type = 'planned_date' then
+
+        if jsonb_typeof(new.field_value) <> 'string'
+        then
+            raise exception
+                'Planned date must be a JSON string'
+                using errcode = '23514';
+        end if;
+
+        v_date_text := new.field_value #>> '{}';
+
+        if v_date_text !~
+            '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        then
+            raise exception
+                'Planned date must use YYYY-MM-DD format'
+                using errcode = '23514';
+        end if;
+
+        v_date := v_date_text::date;
+
+        new.is_locked := true;
+        new.locked_at := clock_timestamp();
+        new.locked_by := new.updated_by;
+
+    else
+
+        new.is_locked := false;
+        new.locked_at := null;
+        new.locked_by := null;
+
+    end if;
+
+    return new;
+end;
+$function$
+
