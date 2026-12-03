@@ -12,6 +12,7 @@ import {
   LogOut,
   LoaderCircle,
   History as HistoryIcon,
+  Settings as SettingsIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -36,6 +37,11 @@ const navigation = [
     label: "Audit History",
     path: ROUTES.auditHistory,
     icon: HistoryIcon,
+  },
+  {
+    label: "Settings",
+    path: ROUTES.settings,
+    icon: SettingsIcon,
   },
 ];
 

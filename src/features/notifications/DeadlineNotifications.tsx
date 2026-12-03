@@ -13,22 +13,22 @@ const response = z.object({popups_enabled:z.boolean(),total_count:z.number(),not
 const preference = z.object({deadline_popups_enabled:z.boolean()});
 type Notice = z.infer<typeof notification>;
 export default function DeadlineNotifications(){
- const {profile,isAuthenticated,refreshUserContext}=useAuth();
+ const {profile,isAuthenticated}=useAuth();
  const cache=useQueryClient();
  const [open,setOpen]=useState(true);
  const [busy,setBusy]=useState(false);
  const key=['deadline-notifications',profile?.id];
  const pref=useQuery({queryKey:['deadline-preference',profile?.id],enabled:!!profile&&isAuthenticated,queryFn:()=>executeRpc(supabase.rpc('get_deadline_notification_preference'),preference)});
  const notices=useQuery({queryKey:key,enabled:!!profile&&isAuthenticated&&pref.data?.deadline_popups_enabled===true,queryFn:()=>executeRpc(supabase.rpc('get_deadline_notifications',{p_limit:20}),response),refetchInterval:60000,refetchOnWindowFocus:true});
- async function toggle(){if(!pref.data||busy)return;setBusy(true);try{const next=await executeRpc(supabase.rpc('update_deadline_notification_preference',{p_enabled:!pref.data.deadline_popups_enabled}),preference);cache.setQueryData(['deadline-preference',profile?.id],next);await cache.invalidateQueries({queryKey:key});await refreshUserContext();if(next.deadline_popups_enabled)setOpen(true);}catch(e){toast.error(getErrorMessage(e));}finally{setBusy(false);}}
  async function dismiss(n:Notice){if(busy)return;setBusy(true);try{const {error}=await supabase.rpc('dismiss_deadline_notification',{p_project_id:n.project_id,p_notification_type:n.notification_type,p_notification_date:n.notification_date});if(error)throw error;}catch(e){toast.error(getErrorMessage(e));}finally{await cache.invalidateQueries({queryKey:key});setBusy(false);}}
  if(!profile||!isAuthenticated)return null;
  const enabled=pref.data?.deadline_popups_enabled===true;
  const items=enabled&&notices.data?.popups_enabled?notices.data.notifications:[];
+ if(!enabled||items.length===0)return null;
  return <aside aria-label="Deadline notifications" className="fixed bottom-4 right-4 z-40 flex w-[min(23rem,calc(100vw-2rem))] flex-col items-end gap-2 pointer-events-none">
  {open&&<div className="pointer-events-auto w-full max-h-[65dvh] overflow-y-auto space-y-2 rounded-xl bg-background/95 p-2 shadow-lg border">
  <div className="flex items-center justify-between gap-2 px-2"><h2 className="font-semibold text-sm">Deadline reminders</h2><button type="button" aria-label="Minimize reminders" onClick={()=>setOpen(false)}><X size={18}/></button></div>
- <label className="flex items-center gap-2 px-2 text-sm"><input type="checkbox" checked={enabled} disabled={busy||!pref.data} onChange={()=>void toggle()}/> Enable deadline popups</label>
+
  {pref.isError?<button className="text-sm underline" onClick={()=>void pref.refetch()}>Could not load preference. Retry</button>:enabled&&notices.isError?<button className="text-sm underline" onClick={()=>void notices.refetch()}>Could not load reminders. Retry</button>:null}
  {enabled&&notices.isPending&&<p className="px-2 text-sm">Loading reminders…</p>}
  {enabled&&notices.isSuccess&&!items.length&&<p className="px-2 text-sm text-muted-foreground">No pending deadline reminders.</p>}

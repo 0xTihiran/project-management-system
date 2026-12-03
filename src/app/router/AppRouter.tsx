@@ -14,6 +14,7 @@ const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const ProjectsPage = lazy(() => import("@/pages/ProjectsPage"));
 const AuditHistoryPage = lazy(() => import("@/pages/AuditHistoryPage"));
 const ApplicationLayout = lazy(() => import("@/app/layouts/ApplicationLayout"));
+const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
 
 export function AppRouter() {
   return (
@@ -62,6 +63,11 @@ export function AppRouter() {
               <Route
                 path={ROUTES.auditHistory}
                 element={<AuditHistoryPage />}
+              />
+
+              <Route
+                path={ROUTES.settings}
+                element={<SettingsPage />}
               />
 
               <Route path="*" element={<NotFoundPage />} />
