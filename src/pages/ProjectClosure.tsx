@@ -1,0 +1,36 @@
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
+import { toast } from 'sonner';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { supabase } from '@/lib/supabase/client';
+import { executeRpc } from '@/lib/supabase/rpc';
+import { getErrorMessage } from '@/lib/supabase/errors';
+const fields = ['executive_summary','achievements','challenges','lessons_learned','recommendations','final_remarks'] as const;
+const narrative = z.object({executive_summary:z.string(),achievements:z.string().nullable(),challenges:z.string().nullable(),lessons_learned:z.string().nullable(),recommendations:z.string().nullable(),final_remarks:z.string().nullable()});
+const closure = narrative.extend({updated_at:z.string(),closed_at:z.string()});
+const readiness = z.object({can_complete:z.boolean(),snapshot_token:z.string().nullable(),actual_start_date:z.string().nullable(),latest_activity_completion_date:z.string().nullable(),maximum_actual_completion_date:z.string()});
+const response = z.object({status:z.string(),has_closure:z.boolean(),closure:closure.nullable(),can_edit_closure:z.boolean(),report_eligible:z.boolean()});
+const button='rounded-lg border bg-card px-4 py-2 text-sm hover:bg-muted disabled:opacity-50';
+const control='w-full rounded-lg border border-input bg-background px-3 py-2 text-sm';
+const label=(s:string)=>s.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+function ClosureForm({id,existing,ready,onClose}:{id:string;existing?:z.infer<typeof closure>;ready?:z.infer<typeof readiness>;onClose:()=>void}){
+ const cache=useQueryClient();
+ const [draft,setDraft]=useState(()=>Object.fromEntries(fields.map(k=>[k,existing?.[k]??''])) as Record<typeof fields[number],string>);
+ const [date,setDate]=useState('');const [reason,setReason]=useState('');const [confirmed,setConfirmed]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState('');
+ const minDate=[ready?.actual_start_date,ready?.latest_activity_completion_date].filter(Boolean).sort().at(-1)??undefined;
+ async function save(){if(busy)return;setBusy(true);setError('');try{
+ if(!draft.executive_summary.trim())throw Error('Executive summary is required.');
+ const changes=Object.fromEntries(fields.map(k=>[k,draft[k].trim()||null]));
+ if(existing){if(!reason.trim())throw Error('An amendment reason is required.');await executeRpc(supabase.rpc('update_project_closure_details',{p_project_id:id,p_changes:changes,p_expected_updated_at:existing.updated_at,p_reason:reason.trim()}),response);}
+ else{if(!ready?.can_complete||!ready.snapshot_token||!confirmed)throw Error('Completion confirmation is required.');if(!date||(minDate&&date<minDate)||date>ready.maximum_actual_completion_date)throw Error('Enter a valid actual completion date.');await executeRpc(supabase.rpc('complete_project',{p_project_id:id,p_actual_completion_date:date,p_closure:changes,p_expected_snapshot_token:ready.snapshot_token,...(reason.trim()?{p_reason:reason.trim()}:{})}),z.object({completed:z.literal(true),report_eligible:z.literal(true)}));}
+ await cache.invalidateQueries();toast.success(existing?'Closure details updated.':'Project formally completed.');onClose();
+ }catch(e){setError(getErrorMessage(e));}finally{setBusy(false);}}
+ return <form className="space-y-4 rounded-lg border p-4" onSubmit={e=>{e.preventDefault();void save();}}><h3 className="font-semibold">{existing?'Amend closure details':'Complete and close project'}</h3><fieldset disabled={busy} className="space-y-3">{!existing&&<label className="block">Actual completion date<input required type="date" className={control} min={minDate} max={ready?.maximum_actual_completion_date} value={date} onChange={e=>setDate(e.target.value)}/></label>}{fields.map(k=><label key={k} className="block">{label(k)}{k==='executive_summary'?' *':''}<textarea className={control} rows={4} required={k==='executive_summary'} maxLength={20000} value={draft[k]} onChange={e=>setDraft(d=>({...d,[k]:e.target.value}))}/></label>)}<label className="block">{existing?'Amendment reason (required)':'Audit reason (optional)'}<textarea className={control} required={!!existing} maxLength={2000} value={reason} onChange={e=>setReason(e.target.value)}/></label>{!existing&&<label className="flex items-start gap-2"><input type="checkbox" required checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>I confirm formal completion. The project cannot be reopened and planned dates remain locked.</label>}</fieldset>{error&&<p role="alert" className="text-red-600 dark:text-red-300">{error}</p>}<div className="flex gap-2"><button className="rounded-lg bg-blue-600 px-4 py-2 text-white disabled:opacity-50" disabled={busy||(!existing&&!confirmed)}>{busy?'Saving…':existing?'Save amendments':'Confirm completion'}</button><button type="button" className={button} disabled={busy} onClick={onClose}>Cancel</button></div></form>;
+}
+export default function ProjectClosure({id}:{id:string}){
+ const {profile}=useAuth();const [editing,setEditing]=useState(false);
+ const details=useQuery({queryKey:['project-closure',profile?.id,id],queryFn:()=>executeRpc(supabase.rpc('get_project_closure_details',{p_project_id:id}),response)});
+ const eligible=useQuery({queryKey:['project-closure-readiness',profile?.id,id],queryFn:()=>executeRpc(supabase.rpc('get_project_completion_eligibility',{p_project_id:id}),readiness)});
+ return <section className="space-y-4 rounded-xl border bg-card p-5 shadow-sm"><h2 className="text-lg font-semibold">Project closure</h2>{details.isPending?<p>Loading closure details…</p>:details.isError?<p role="alert">{getErrorMessage(details.error)} <button className={button} onClick={()=>void details.refetch()}>Retry</button></p>:details.data.closure?<><p className="text-sm text-muted-foreground">Closed on {new Date(details.data.closure.closed_at).toLocaleString('en-LK',{timeZone:'Asia/Colombo'})}</p>{details.data.report_eligible&&<p className="font-medium text-green-700 dark:text-green-400">Eligible for completed project reporting</p>}{editing&&details.data.can_edit_closure?<ClosureForm key={details.data.closure.updated_at} id={id} existing={details.data.closure} onClose={()=>setEditing(false)}/>:<><div className="grid gap-4 md:grid-cols-2">{fields.map(k=><div key={k}><h3 className="text-sm font-medium">{label(k)}</h3><p className="whitespace-pre-wrap break-words">{details.data.closure?.[k]||'Not recorded'}</p></div>)}</div>{details.data.can_edit_closure&&<button className={button} onClick={()=>setEditing(true)}>Amend closure details</button>}</>}</>:eligible.isError?<p role="alert">{getErrorMessage(eligible.error)} <button className={button} onClick={()=>void eligible.refetch()}>Retry</button></p>:eligible.isPending?<p>Checking eligibility…</p>:eligible.data.can_complete&&eligible.data.snapshot_token?(editing?<ClosureForm key={eligible.data.snapshot_token} id={id} ready={eligible.data} onClose={()=>setEditing(false)}/>:<button className={button} onClick={()=>setEditing(true)}>Complete project</button>):<p className="text-sm text-muted-foreground">Formal completion is unavailable. Review completion readiness and permissions.</p>}</section>;
+}
