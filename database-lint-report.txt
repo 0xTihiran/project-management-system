@@ -1,0 +1,1284 @@
+Warning: --local isn't needed (local is the default) and will be removed in v4
+Target: local stack (127.0.0.1:54322)
+Linting schema: public
+Linting schema: private
+[
+  {
+    "function": "public.remove_custom_field_value",
+    "issues": [
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_user_id\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.generate_completed_project_report",
+    "issues": [
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_user_id\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_project_report_audit",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "16",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_project_creation_users",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "7",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 3",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.list_audit_history",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "10",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_audit_entry",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "10",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.list_audit_projects",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "10",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_audit_project_details",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "16",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.prepare_custom_field_creation",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "8",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 3",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "14",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_user_id\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.list_attachments",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "8",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_attachment_details",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "8",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_deadline_notification_preference",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "9",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_my_preferences",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "10",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.list_projects",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "12",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_user_id\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_project_progress",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "3",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_activity_progress",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "3",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "13",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_portfolio_dashboard",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "9",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_project_team",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "14",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "26",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 4",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_assignable_project_users",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "11",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "15",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 4",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_custom_field_definitions",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "12",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "27",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_user_id\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_custom_field_values",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "14",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "29",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "36",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_user_id\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_custom_field_definition_details",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "18",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_user_id\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_project_reminder_settings",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "10",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "22",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_user_id\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_deadline_notifications",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "12",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_project_completion_eligibility",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "12",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "23",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 5",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_user_id\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_project_closure_details",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "11",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "23",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 5",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_user_id\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_project_report_eligibility",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "51",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "public.get_project_dashboard",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "13",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "26",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 5",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.get_report_activity_details",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "7",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 3",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.build_completed_project_report_data",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "16",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "30",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.build_report_completion_distribution",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "47",
+          "text": "SQL statement"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "150",
+          "text": "RETURN"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.build_report_graph_datasets",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "17",
+          "text": "SQL statement"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "76",
+          "text": "RETURN"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.validate_attachment_target",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "4",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "10",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.get_deletion_snapshot",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "18",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "34",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.validate_activity_creation_context",
+    "issues": [
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_parent\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.get_project_completion_blockers",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "11",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 4",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.validate_project_closure_input",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "34",
+          "text": "RAISE"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "49",
+          "text": "RAISE"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "64",
+          "text": "RAISE"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.require_editable_activity_structure",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "6",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 3",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.validate_activity_structure_branch",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "12",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.get_project_schedule_variance",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "18",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "35",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.get_activity_schedule_variances",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "8",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "23",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.get_report_project_information",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "6",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 3",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.get_report_team_members",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "8",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 3",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.get_report_custom_fields",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "6",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "12",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.build_report_summary",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "82",
+          "text": "RETURN"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.build_report_variance_graph",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "29",
+          "text": "SQL statement"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "140",
+          "text": "RETURN"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.require_report_project_access",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "6",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "24",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 3",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.require_accessible_project_report",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "6",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.parse_input_date",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "19",
+          "text": "RETURN"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.validate_custom_field_input",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "68",
+          "text": "IF"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "82",
+          "text": "IF"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.get_project_team_snapshot",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "8",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_project\" declared on line 3",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.require_custom_field_definition",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "6",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.validate_custom_field_target",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "25",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.validate_required_custom_fields",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "9",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.get_custom_field_creation_snapshot",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "8",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.validate_custom_field_creation_payload",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "134",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_type\" declared on line 4",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "138",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_scope\" declared on line 5",
+        "sqlState": "00000"
+      },
+      {
+        "level": "warning extra",
+        "message": "never read variable \"v_scope\"",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.normalize_custom_field_value",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+        "statement": {
+          "lineNumber": "33",
+          "text": "RETURN"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.get_current_user_profile_data",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "7",
+          "text": "assignment"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "context": "at assignment to variable \"v_user_id\" declared on line 3",
+        "sqlState": "00000"
+      }
+    ]
+  },
+  {
+    "function": "private.require_project_read_access",
+    "issues": [
+      {
+        "level": "warning",
+        "message": "routine is marked as STABLE, but expression is VOLATILE",
+        "statement": {
+          "lineNumber": "4",
+          "text": "PERFORM"
+        },
+        "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+        "detail": "there is a risk of unwanted behave",
+        "sqlState": "00000"
+      }
+    ]
+  }
+]

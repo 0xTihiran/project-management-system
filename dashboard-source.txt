@@ -1,0 +1,102 @@
+
+========== src/features/dashboard/portfolio.ts ==========
+import { z } from 'zod';
+import { supabase } from '@/lib/supabase/client';
+import { executeRpc } from '@/lib/supabase/rpc';
+const count = z.number().int().nonnegative();
+const progress = z.number().min(0).max(100);
+const status = z.enum(['not_started','in_progress','under_review','on_hold','blocked','completed','cancelled']);
+const priority = z.enum(['low','medium','high','critical']);
+const health = z.enum(['on_track','due_soon','due_today','overdue','completed','cancelled']);
+const project = z.object({project_id:z.string().uuid(),project_code:z.string(),project_name:z.string(),priority,status,planned_completion_date:z.string(),progress,schedule_health:health,days_remaining:z.number().int()});
+export const portfolioSchema = z.object({user_id:z.string().uuid(),role:z.enum(['project_manager','technical_evaluation_team']),as_of_date:z.string(),summary:z.object({total_projects:count,not_started:count,in_progress:count,under_review:count,on_hold:count,blocked:count,completed:count,cancelled:count,overdue:count,due_today:count,due_soon:count,on_track:count,overall_progress:progress}),status_distribution:z.array(z.object({status,count})),priority_distribution:z.array(z.object({priority,count})),schedule_health_distribution:z.array(z.object({schedule_health:health,count})),upcoming_deadlines:z.array(project),overdue_projects:z.array(project),recent_projects:z.array(project.extend({updated_at:z.string()}))});
+export type PortfolioProject = z.infer<typeof project>;
+export function getPortfolioDashboard(){return executeRpc(supabase.rpc('get_portfolio_dashboard'),portfolioSchema);}
+
+
+========== src/features/projects/projects.ts ==========
+import { z } from 'zod';
+import { supabase } from '@/lib/supabase/client';
+import { executeRpc } from '@/lib/supabase/rpc';
+export const status = z.enum(['not_started','in_progress','under_review','on_hold','blocked','completed','cancelled']);
+export const priority = z.enum(['low','medium','high','critical']);
+export const health = z.enum(['on_track','due_soon','due_today','overdue','completed','cancelled']);
+export const sort = z.enum(['updated_at','created_at','name','project_code','planned_completion_date']);
+const project = z.object({id:z.string().uuid(),project_code:z.string(),name:z.string(),description:z.string().nullable(),department:z.string().nullable(),category:z.string().nullable(),priority,status,project_manager_id:z.string().uuid(),project_manager_name:z.string(),planned_start_date:z.string(),planned_completion_date:z.string(),actual_start_date:z.string().nullable(),actual_completion_date:z.string().nullable(),overall_progress:z.number().min(0).max(100),schedule_health:health,days_remaining:z.number().int(),can_manage_project:z.boolean(),created_at:z.string(),updated_at:z.string()});
+const response = z.object({projects:z.array(project),total_count:z.number().int().nonnegative(),limit:z.number().int().positive(),offset:z.number().int().nonnegative(),has_more:z.boolean(),sort_by:sort,sort_direction:z.enum(['asc','desc'])});
+export type Project = z.infer<typeof project>;
+export type Filters = {search:string;status:z.infer<typeof status>|'';priority:z.infer<typeof priority>|'';health:z.infer<typeof health>|'';sort:z.infer<typeof sort>;direction:'asc'|'desc';limit:number;offset:number};
+export function listProjects(f:Filters){return executeRpc(supabase.rpc('list_projects',{p_search:f.search||undefined,p_status:f.status||undefined,p_priority:f.priority||undefined,p_schedule_health:f.health||undefined,p_sort_by:f.sort,p_sort_direction:f.direction,p_limit:f.limit,p_offset:f.offset}),response);}
+
+
+========== src/pages/ProjectsPage.tsx ==========
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@/config/routes';
+import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { LayoutGrid, List, RefreshCw, Search, FolderKanban } from 'lucide-react';
+import { toast } from 'sonner';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { supabase } from '@/lib/supabase/client';
+import { getErrorMessage } from '@/lib/supabase/errors';
+import { listProjects, status, priority, health, sort } from '@/features/projects/projects';
+import type { Filters, Project } from '@/features/projects/projects';
+const control='rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground';
+const button='rounded-lg border border-border bg-card px-3 py-2 text-sm hover:bg-muted disabled:opacity-50';
+const label=(v:string)=>v.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+const date=(v:string)=>new Intl.DateTimeFormat('en-LK',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T00:00:00Z'));
+function Badge({value}:{value:string}){const tone=value==='overdue'||value==='blocked'||value==='critical'?'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200':value==='completed'||value==='on_track'?'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200':value==='due_soon'||value==='due_today'||value==='high'||value==='on_hold'?'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200':'bg-muted text-foreground';return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${tone}`}>{label(value)}</span>;}
+function Progress({project:p}:{project:Project}){return <div className="min-w-24"><div className="mb-1 text-xs font-medium">{p.overall_progress}%</div><progress aria-label={`${p.name} progress`} value={p.overall_progress} max={100} className="h-2 w-full accent-blue-600" /></div>;}
+export default function ProjectsPage(){
+ const {profile,preferences,permissions}=useAuth();
+ const [view,setView]=useState(preferences?.project_view??'grid');
+ const [saving,setSaving]=useState(false);
+ const [search,setSearch]=useState('');
+ const [filters,setFilters]=useState<Filters>({search:'',status:'',priority:'',health:'',sort:'updated_at',direction:'desc',limit:preferences?.page_size??12,offset:0});
+ useEffect(()=>{const timer=setTimeout(()=>setFilters(f=>f.search===search.trim()?f:{...f,search:search.trim(),offset:0}),300);return ()=>clearTimeout(timer);},[search]);
+ const query=useQuery({queryKey:['projects',profile?.id,filters],queryFn:()=>listProjects(filters),enabled:!!profile?.id});
+ function change<K extends keyof Filters>(key:K,value:Filters[K]){setFilters(f=>({...f,[key]:value,offset:0}));}
+ async function changeView(next:'grid'|'list'){if(next===view)return;setSaving(true);try{const {error}=await supabase.rpc('update_my_preferences',{p_changes:{project_view:next}});if(error)throw error;setView(next);}catch(error){toast.error(getErrorMessage(error));}finally{setSaving(false);}}
+ const data=query.data;
+ return <section className="space-y-6"><header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-semibold tracking-tight">Projects</h1><p className="mt-1 text-sm text-muted-foreground">Browse and monitor your authorized projects.</p></div><div className="flex flex-wrap gap-2">{permissions?.can_create_projects && <Link className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground" to={ROUTES.createProject}>New project</Link>}<button className={button} aria-label="Grid view" aria-pressed={view==='grid'} disabled={saving} onClick={()=>void changeView('grid')}><LayoutGrid size={18}/></button><button className={button} aria-label="Table view" aria-pressed={view==='list'} disabled={saving} onClick={()=>void changeView('list')}><List size={18}/></button><button className={button} aria-label="Refresh projects" disabled={query.isFetching} onClick={()=>void query.refetch()}><RefreshCw size={18}/></button></div></header>
+ <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 xl:grid-cols-3"><label className="flex items-center gap-2"><Search size={18}/><input className={`${control} w-full`} aria-label="Search projects" placeholder="Search projects" maxLength={250} value={search} onChange={e=>setSearch(e.target.value)}/></label><select className={control} aria-label="Status" value={filters.status} onChange={e=>change('status',e.target.value===''?'':status.parse(e.target.value))}><option value="">All statuses</option>{status.options.map(v=><option key={v} value={v}>{label(v)}</option>)}</select><select className={control} aria-label="Priority" value={filters.priority} onChange={e=>change('priority',e.target.value===''?'':priority.parse(e.target.value))}><option value="">All priorities</option>{priority.options.map(v=><option key={v} value={v}>{label(v)}</option>)}</select><select className={control} aria-label="Schedule health" value={filters.health} onChange={e=>change('health',e.target.value===''?'':health.parse(e.target.value))}><option value="">All schedule health</option>{health.options.map(v=><option key={v} value={v}>{label(v)}</option>)}</select><select className={control} aria-label="Sort by" value={filters.sort} onChange={e=>change('sort',sort.parse(e.target.value))}>{sort.options.map(v=><option key={v} value={v}>{label(v)}</option>)}</select><select className={control} aria-label="Sort direction" value={filters.direction} onChange={e=>change('direction',e.target.value==='asc'?'asc':'desc')}><option value="desc">Descending</option><option value="asc">Ascending</option></select></div>
+ {query.isPending?<div role="status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({length:6},(_,i)=><div key={i} className="h-48 animate-pulse rounded-xl bg-muted"/>)}<span className="sr-only">Loading projects</span></div>:query.isError?<div role="alert" className="rounded-xl border bg-card p-6"><p>{getErrorMessage(query.error)}</p><button className={`${button} mt-3`} onClick={()=>void query.refetch()}>Retry</button></div>:data&&<><p className="text-sm text-muted-foreground">{data.total_count} projects</p>{data.projects.length===0?<div className="rounded-xl border bg-card p-10 text-center"><FolderKanban className="mx-auto mb-3"/><p>No projects found.</p></div>:view==='grid'?<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{data.projects.map(p=><article key={p.id} className="space-y-4 rounded-xl border bg-card p-5 shadow-sm"><div className="flex flex-wrap justify-between gap-2"><span className="text-xs text-muted-foreground">{p.project_code}</span><Badge value={p.priority}/></div><h2 className="break-words text-lg font-semibold"><Link className="hover:underline" to={`${ROUTES.projects}/${p.id}`}>{p.name}</Link></h2>{p.description&&<p className="line-clamp-2 text-sm text-muted-foreground">{p.description}</p>}<div className="flex flex-wrap gap-2"><Badge value={p.status}/><Badge value={p.schedule_health}/></div><Progress project={p}/><dl className="space-y-1 text-sm"><div>Planned completion: {date(p.planned_completion_date)}</div><div>Manager: {p.project_manager_name}</div>{p.department&&<div>Department: {p.department}</div>}</dl></article>)}</div>:<div className="overflow-x-auto rounded-xl border bg-card"><table className="w-full text-left text-sm"><thead className="bg-muted"><tr>{['Project','Status','Priority','Schedule','Progress','Planned completion','Manager'].map(v=><th key={v} scope="col" className="p-3">{v}</th>)}</tr></thead><tbody>{data.projects.map(p=><tr key={p.id} className="border-t"><td className="p-3"><Link className="font-medium hover:underline" to={`${ROUTES.projects}/${p.id}`}>{p.name}</Link><div className="text-xs text-muted-foreground">{p.project_code}</div></td><td className="p-3"><Badge value={p.status}/></td><td className="p-3"><Badge value={p.priority}/></td><td className="p-3"><Badge value={p.schedule_health}/></td><td className="p-3"><Progress project={p}/></td><td className="whitespace-nowrap p-3">{date(p.planned_completion_date)}</td><td className="p-3">{p.project_manager_name}</td></tr>)}</tbody></table></div>}
+ <footer className="flex flex-wrap items-center justify-between gap-3"><span className="text-sm text-muted-foreground">{data.projects.length?data.offset+1:0}–{data.offset+data.projects.length} of {data.total_count}</span><div className="flex gap-2"><button className={button} disabled={filters.offset===0||query.isFetching} onClick={()=>setFilters(f=>({...f,offset:Math.max(0,f.offset-f.limit)}))}>Previous</button><button className={button} disabled={!data.has_more||query.isFetching} onClick={()=>setFilters(f=>({...f,offset:f.offset+f.limit}))}>Next</button></div></footer></>}
+ </section>;
+}
+
+========== src/config/routes.ts ==========
+
+export const ROUTES = {
+  root: "/",
+  login: "/login",
+  dashboard: "/dashboard",
+  projects: "/projects",
+  createProject: "/projects/new",
+  projectDetails: "/projects/:projectId",
+  editProject: "/projects/:projectId/edit",
+  activityDetails:
+    "/projects/:projectId/activities/:activityId",
+  projectReports: "/projects/:projectId/reports",
+  reports: "/reports",
+  auditHistory: "/audit-history",
+  settings: "/settings",
+} as const;
+
+export const routePaths = {
+  projectDetails: (projectId: string) =>
+    `/projects/${encodeURIComponent(projectId)}`,
+
+  editProject: (projectId: string) =>
+    `/projects/${encodeURIComponent(projectId)}/edit`,
+
+  activityDetails: (
+    projectId: string,
+    activityId: string,
+  ) =>
+    `/projects/${encodeURIComponent(projectId)}/activities/${encodeURIComponent(activityId)}`,
+
+  projectReports: (projectId: string) =>
+    `/projects/${encodeURIComponent(projectId)}/reports`,
+} as const;
+

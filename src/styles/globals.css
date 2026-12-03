@@ -84,3 +84,20 @@ html[data-reduced-motion="true"] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Shared workspace presentation; no lifecycle or permission changes. */
+.pms-status-badge {
+  display: inline-flex; align-items: center; max-width: 100%;
+  border-radius: 999px; padding: .2rem .55rem;
+  font-size: .75rem; font-weight: 600; line-height: 1.4;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.pms-stage-progress { appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: var(--muted); }
+.pms-stage-progress::-webkit-progress-bar { background: var(--muted); border-radius: 999px; }
+.pms-stage-progress::-webkit-progress-value { background: var(--primary); border-radius: 999px; }
+.pms-stage-progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; }
+@media (max-width: 640px) {
+  main input:not([type=checkbox]):not([type=radio]), main select, main textarea { font-size: 16px; max-width: 100%; }
+  main fieldset { min-width: 0; }
+  main h1, main h2, main h3 { overflow-wrap: anywhere; }
+}

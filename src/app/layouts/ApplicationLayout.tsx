@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
@@ -13,6 +12,10 @@ import {
   LoaderCircle,
   History as HistoryIcon,
   Settings as SettingsIcon,
+  Sun,
+  Moon,
+  Monitor,
+  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -55,11 +58,19 @@ export default function ApplicationLayout() {
   } = useAuth();
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
   const location = useLocation();
   const collapsed = preferences?.sidebar_collapsed ?? false;
+  const currentTheme = preferences?.theme ?? "system";
+  const ThemeIcon = currentTheme === "light" ? Sun : currentTheme === "dark" ? Moon : Monitor;
+  const themeOptions = [
+    { value: "light", label: "Light", icon: Sun },
+    { value: "dark", label: "Dark", icon: Moon },
+    { value: "system", label: "System", icon: Monitor },
+  ] as const;
 
   const title =
     navigation.find((item) => item.path === location.pathname)?.label ??
@@ -130,7 +141,7 @@ export default function ApplicationLayout() {
               } ${
                 isActive
                   ? "bg-blue-600 text-white"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                  : "text-foreground hover:bg-muted"
               }`
             }
           >
@@ -145,16 +156,16 @@ export default function ApplicationLayout() {
   return (
     <div className="flex min-h-dvh pms-theme-surface bg-background text-foreground">
       <aside
-        className={`sticky top-0 hidden h-dvh shrink-0 flex-col transition-[width] duration-250 bg-sidebar text-sidebar-foreground md:flex ${
+        className={`sticky top-0 hidden h-dvh shrink-0 flex-col transition-[width] duration-250 bg-card text-foreground border-r border-border md:flex ${
           collapsed ? "w-20" : "w-64"
         }`}
       >
         <div
-          className={`flex h-16 items-center gap-3 border-b border-white/10 px-5 ${
+          className={`flex h-16 items-center gap-3 border-b border-border px-5 ${
             collapsed ? "justify-center" : ""
           }`}
         >
-          <Layers3 size={27} className="shrink-0 text-blue-400" />
+          <Layers3 size={27} className="shrink-0 text-blue-600 dark:text-blue-400" />
           {!collapsed && <span className="font-semibold">PMS</span>}
         </div>
 
@@ -165,7 +176,7 @@ export default function ApplicationLayout() {
           disabled={saving}
           onClick={toggleSidebar}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="m-3 flex items-center justify-center gap-3 rounded-xl border border-white/10 p-3 text-sm text-slate-300 hover:bg-white/10 disabled:opacity-50"
+          className="m-3 flex items-center justify-center gap-3 rounded-xl border border-border p-3 text-sm text-foreground hover:bg-muted disabled:opacity-50"
         >
           {collapsed ? (
             <PanelLeftOpen size={20} />
@@ -187,10 +198,10 @@ export default function ApplicationLayout() {
             className="absolute inset-0 bg-black/60"
           />
 
-          <aside className="relative flex h-full w-72 max-w-[85vw] flex-col bg-sidebar text-sidebar-foreground">
-            <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
+          <aside className="relative flex h-full w-72 max-w-[85vw] flex-col bg-card text-foreground border-r border-border">
+            <div className="flex h-16 items-center justify-between border-b border-border px-5">
               <span className="flex items-center gap-3 font-semibold">
-                <Layers3 className="text-blue-400" />
+                <Layers3 className="text-blue-600 dark:text-blue-400" />
                 PMS
               </span>
 
@@ -215,7 +226,7 @@ export default function ApplicationLayout() {
               type="button"
               aria-label="Open navigation"
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800 md:hidden"
+              className="rounded-lg p-2 hover:bg-muted md:hidden"
             >
               <Menu size={22} />
             </button>
@@ -224,34 +235,34 @@ export default function ApplicationLayout() {
           </div>
 
           <div className="flex items-center gap-3">
-            <select
-              aria-label="Color theme"
-              value={preferences?.theme ?? "system"}
-              disabled={saving || signingOut}
-              onChange={(event) => {
-                const mode = event.target.value;
-
-                if (
-                  mode === "light" ||
-                  mode === "dark" ||
-                  mode === "system"
-                ) {
-                  void changeTheme(mode);
-                }
-              }}
-              className="rounded-lg border border-input bg-card px-2 py-2 text-sm text-foreground disabled:opacity-50"
-            >
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-              <option value="system">System</option>
-            </select>
+            <div className="relative" onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setThemeOpen(false);
+            }} onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                setThemeOpen(false);
+                event.currentTarget.querySelector<HTMLButtonElement>("button")?.focus();
+              }
+            }}>
+              <button type="button" aria-label="Color theme" title={`Theme: ${currentTheme}`} aria-expanded={themeOpen} disabled={saving || signingOut} onClick={() => setThemeOpen(v => !v)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card hover:bg-muted disabled:opacity-50">
+                <ThemeIcon size={20} />
+              </button>
+              {themeOpen && (
+                <div role="group" aria-label="Choose color theme" className="absolute right-0 top-full z-30 mt-2 w-40 space-y-1 rounded-xl border border-border bg-card p-1.5 text-foreground shadow-lg">
+                  {themeOptions.map(({ value, label, icon: Icon }) => (
+                    <button key={value} type="button" aria-pressed={currentTheme === value} disabled={saving || signingOut} onClick={() => { setThemeOpen(false); void changeTheme(value); }} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted ${currentTheme === value ? "bg-muted font-semibold" : ""}`}>
+                      <Icon size={17} /><span className="flex-1">{label}</span>{currentTheme === value && <Check size={16} />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold">
                 {profile?.full_name}
               </p>
 
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-muted-foreground">
                 {isProjectManager
                   ? "Project Manager"
                   : "Technical Evaluation Team"}
@@ -263,7 +274,7 @@ export default function ApplicationLayout() {
               onClick={handleSignOut}
               disabled={signingOut}
               aria-label="Sign out"
-              className="flex items-center gap-2 rounded-lg border border-slate-200 p-2.5 text-sm hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
+              className="flex items-center gap-2 rounded-lg border border-border p-2.5 text-sm hover:bg-muted disabled:opacity-50"
             >
               {signingOut ? (
                 <LoaderCircle size={18} className="animate-spin" />
@@ -276,7 +287,7 @@ export default function ApplicationLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">
+        <main className="mx-auto w-full max-w-[1600px] min-w-0 p-3 sm:p-6 lg:p-8">
           <Outlet />
         </main>
 
